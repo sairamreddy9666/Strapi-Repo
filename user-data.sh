@@ -1,9 +1,12 @@
 #!/bin/bash
-yum update -y
-yum install -y git docker
+dnf update -y
+
+dnf install -y docker
+
 systemctl enable docker
 systemctl start docker
+
 usermod -aG docker ec2-user
 
-# Run Strapi via Docker
-docker run -d --name strapi -p 1337:1337 strapi/strapi
+docker run -d --name strapi --restart unless-stopped -p 1337:1337 -e DATABASE_CLIENT=sqlite -e DATABASE_FILENAME=/data/data.db -v strapi-data:/data strapi/strapi
+
